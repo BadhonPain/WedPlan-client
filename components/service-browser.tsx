@@ -7,9 +7,9 @@ import { ServiceCard } from "@/components/service-card"
 import { serviceCategories, type Service } from "@/lib/wedplan"
 import { apiRequest } from "@/lib/wedplan"
 
-export function ServiceBrowser({ initialCategory }: { initialCategory: string }) {
+export function ServiceBrowser({ initialCategory, initialSearch = "" }: { initialCategory: string; initialSearch?: string }) {
     const [services, setServices] = useState<Service[]>([])
-    const [search, setSearch] = useState("")
+    const [search, setSearch] = useState(initialSearch)
     const [category, setCategory] = useState(initialCategory)
     const [location, setLocation] = useState("")
     const [minPrice, setMinPrice] = useState("")
@@ -47,6 +47,7 @@ export function ServiceBrowser({ initialCategory }: { initialCategory: string })
         let active = true
         const params = new URLSearchParams({ sort: "featured" })
         if (initialCategory) params.set("category", initialCategory)
+        if (initialSearch.trim()) params.set("search", initialSearch.trim())
         apiRequest<{ services: Service[] }>(`/api/services?${params}`, {}, false)
             .then(({ services: items }) => {
                 if (active) setServices(items)
@@ -60,7 +61,7 @@ export function ServiceBrowser({ initialCategory }: { initialCategory: string })
         return () => {
             active = false
         }
-    }, [initialCategory])
+    }, [initialCategory, initialSearch])
 
     return (
         <main className="listing-page">

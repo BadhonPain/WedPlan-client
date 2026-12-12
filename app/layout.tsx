@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google"
+import { Cormorant_Garamond, Geist, Geist_Mono, Inter_Tight } from "next/font/google"
 import "./globals.css"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -21,6 +21,11 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--font-display",
+})
+
 export const metadata: Metadata = {
   title: "WedPlan — Find the people behind your perfect day",
   description:
@@ -33,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, cormorant.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, cormorant.variable, interTight.variable)}>
       <body>
         <ThemeProvider>
           <SiteHeader />

@@ -3,8 +3,8 @@ import { ServiceBrowser } from "@/components/service-browser"
 export default async function ServicesPage({
     searchParams,
 }: {
-    searchParams: Promise<{ category?: string }>
+    searchParams: Promise<{ category?: string; search?: string }>
 }) {
-    const { category } = await searchParams
-    return <ServiceBrowser initialCategory={category || ""} />
+    const { category, search } = await searchParams
+    return <ServiceBrowser initialCategory={category || ""} initialSearch={search || ""} />
 }

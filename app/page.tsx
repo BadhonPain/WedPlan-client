@@ -1,6 +1,5 @@
 import Link from "next/link"
 import {
-    ArrowDownRight,
     ArrowUpRight,
     BadgeCheck,
     CalendarHeart,
@@ -10,6 +9,7 @@ import {
     Utensils,
 } from "lucide-react"
 import { FeaturedServices } from "@/components/featured-services"
+import { HomeHero } from "@/components/home-hero"
 import { Reveal } from "@/components/reveal"
 import { serviceCategories } from "@/lib/wedplan"
 
@@ -23,27 +23,7 @@ const categoryDetails = [
 export default function Home() {
     return (
         <main>
-            <section className="hero">
-                <div className="hero-image" aria-hidden="true" />
-                <div className="hero-content">
-                    <span className="hero-kicker"><span className="kicker-spark">✳</span> A softer way to plan your day</span>
-                    <h1>Make room for<br /><em>the meaningful.</em></h1>
-                    <p>Find the people who make your wedding feel unmistakably yours. Thoughtfully chosen, easy to compare, ready when you are.</p>
-                    <div className="hero-actions">
-                        <Link className="button button-dark" href="/services">Explore wedding services <ArrowUpRight size={17} /></Link>
-                        <Link className="button button-light" href="/sign-up?role=vendor">I&apos;m a wedding pro <ArrowUpRight size={17} /></Link>
-                    </div>
-                    <div className="hero-proof">
-                        <span className="proof-avatars"><i>A</i><i>M</i><i>J</i></span>
-                        <span>Made for real people<br /><strong>and their one-of-a-kind days.</strong></span>
-                    </div>
-                </div>
-                <div className="hero-note">
-                    <span className="note-line" />
-                    <span>THE DAY YOU&apos;LL<br />TELL STORIES ABOUT</span>
-                    <ArrowDownRight aria-hidden="true" size={18} />
-                </div>
-            </section>
+            <HomeHero />
 
             <div className="trust-strip">
                 <span>Good plans start with good people</span>
