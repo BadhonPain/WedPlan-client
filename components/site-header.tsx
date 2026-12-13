@@ -87,14 +87,14 @@ export function SiteHeader() {
   }
 
   const roundButton = cn(
-    "grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border text-[13px] font-semibold backdrop-blur-md transition duration-300",
+    "grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border text-[14px] font-semibold backdrop-blur-md transition duration-300",
     light
       ? "border-ivory/30 bg-ivory/10 text-ivory hover:border-ivory/60 hover:bg-ivory/20"
       : "border-border bg-surface text-ivory hover:border-violet hover:bg-lavender/10"
   )
 
   const menuItem = cn(
-    "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-colors",
+    "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-colors",
     light
       ? "text-ivory/80 hover:bg-ivory/10 hover:text-ivory"
       : "text-lavender hover:bg-lavender/10 hover:text-ivory"
@@ -129,7 +129,7 @@ export function SiteHeader() {
               unoptimized
               width={36}
             />
-            <span className="font-display text-[15px] font-semibold tracking-[0.22em] uppercase">
+            <span className="font-display text-[15px] font-medium tracking-[0.2em] uppercase">
               WedPlan
             </span>
           </Link>
@@ -141,7 +141,7 @@ export function SiteHeader() {
             {navLinks.map(({ href, label }) => (
               <Link
                 className={cn(
-                  "relative text-[13px] font-medium tracking-wide transition-opacity duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:opacity-80 hover:after:w-full",
+                  "relative text-[14px] font-medium tracking-wide transition-opacity duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:opacity-80 hover:after:w-full",
                   pathname === href && "after:w-full"
                 )}
                 href={href}
@@ -198,10 +198,10 @@ export function SiteHeader() {
                 {user ? (
                   <>
                     <div className="px-3 pt-1.5 pb-2.5 text-ivory">
-                      <p className="truncate text-[13px] font-semibold">
+                      <p className="truncate text-[14px] font-semibold">
                         {user.name || "My account"}
                       </p>
-                      <p className="truncate text-[11px] text-lavender">
+                      <p className="truncate text-[12px] text-lavender">
                         {user.email}
                       </p>
                     </div>

@@ -74,7 +74,7 @@ export function HomeHero() {
         {...entrance}
       >
         <motion.h1
-          className="font-display text-[clamp(2.5rem,7.2vw,5rem)] leading-none font-bold tracking-[-0.025em] text-ivory uppercase"
+          className="font-display text-[clamp(2.5rem,7.2vw,5rem)] leading-none font-medium tracking-[-0.015em] text-ivory uppercase"
           variants={rise}
         >
           Where will your

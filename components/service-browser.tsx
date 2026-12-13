@@ -94,7 +94,7 @@ export function ServiceBrowser({ initialCategory, initialSearch = "" }: { initia
                     <span>Max. budget</span>
                     <input min="0" onChange={(event) => setMaxPrice(event.target.value)} onKeyDown={(event) => event.key === "Enter" && void loadServices()} placeholder="Any" type="number" value={maxPrice} />
                 </label>
-                <label>
+                <label className="filter-sort">
                     <span>Sort by</span>
                     <select onChange={(event) => setSort(event.target.value)} value={sort}>
                         <option value="featured">Featured &amp; newest</option>

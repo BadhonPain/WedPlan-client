@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Cormorant_Garamond, Geist, Geist_Mono, Inter_Tight } from "next/font/google"
+import { DM_Sans, Geist_Mono, Playfair_Display } from "next/font/google"
 import "./globals.css"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
@@ -7,23 +7,22 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/toast"
 import { cn } from "@/lib/utils"
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-serif",
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
+  display: "swap",
 })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-})
-
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-display",
 })
 
 export const metadata: Metadata = {
@@ -38,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("antialiased", fontMono.variable, "font-sans", geist.variable, cormorant.variable, interTight.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("antialiased", dmSans.variable, playfair.variable, fontMono.variable, "font-sans")}>
       <body>
         <ThemeProvider>
           <SiteHeader />
