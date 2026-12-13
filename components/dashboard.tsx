@@ -2,19 +2,24 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react"
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
     ArrowUpRight,
     BadgeCheck,
     Ban,
     CalendarDays,
     Check,
+    CircleAlert,
     CircleDollarSign,
     ClipboardList,
     Crown,
+    ImageUp,
     LayoutDashboard,
     LogOut,
     MapPin,
+    Pause,
+    Pencil,
+    Play,
     Plus,
     Settings2,
     ShieldCheck,
@@ -25,7 +30,7 @@ import {
 } from "lucide-react"
 import { AdminServiceReview } from "@/components/admin-service-review"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { ServicePhotoPicker } from "@/components/service-photo-picker"
+
 import { StatusPill } from "@/components/status-pill"
 import { toast } from "@/components/toast"
 import { authClient, useSession } from "@/lib/auth-client"
@@ -319,6 +324,8 @@ function Overview({ role, summary }: { role?: string; summary: Summary }) {
 function VendorServices({ services, onRefresh }: { services: Service[]; onRefresh: () => void }) {
     const [editing, setEditing] = useState<Service | null>(null)
     const [busy, setBusy] = useState("")
+    const [pendingDelete, setPendingDelete] = useState<Service | null>(null)
+    const [deleting, setDeleting] = useState(false)
     async function updateService(service: Service, updates: Partial<Service>) {
         setBusy(service._id)
         try {
@@ -332,15 +339,16 @@ function VendorServices({ services, onRefresh }: { services: Service[]; onRefres
         }
     }
     async function deleteService(service: Service) {
-        setBusy(service._id)
+        setDeleting(true)
         try {
             await apiRequest(`/api/services/${service._id}`, { method: "DELETE" })
             toast("Service removed.")
+            setPendingDelete(null)
             onRefresh()
         } catch (cause) {
             toast(cause instanceof Error ? cause.message : "Could not remove this service.", "error")
         } finally {
-            setBusy("")
+            setDeleting(false)
         }
     }
 
@@ -361,19 +369,48 @@ function VendorServices({ services, onRefresh }: { services: Service[]; onRefres
                     <div className="dashboard-service-list">
                         {services.map((service) => (
                             <article className="dashboard-service-row" key={service._id}>
-                                <span className="dashboard-service-image" style={service.images[0] ? { backgroundImage: `url("${service.images[0]}")` } : undefined} />
-                                <div className="dashboard-service-info"><strong>{service.serviceName}</strong><small>{service.category} · {formatPrice(service.price)}</small></div>
-                                <StatusPill value={service.status} />
-                                <div className="dashboard-row-actions">
-                                    <button disabled={busy === service._id} onClick={() => setEditing(service)} type="button">Edit</button>
-                                    <button disabled={busy === service._id} onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">{service.isActive ? "Pause" : "Activate"}</button>
-                                    <button className="danger-action" disabled={busy === service._id} onClick={() => void deleteService(service)} type="button">Remove</button>
+                                <div className="dashboard-service-main">
+                                    <div className="dashboard-service-thumb">
+                                        {service.images[0] ? (
+                                            <img alt={service.serviceName} src={service.images[0]} />
+                                        ) : (
+                                            <span className="dashboard-service-thumb-empty">No photo</span>
+                                        )}
+                                    </div>
+                                    <div className="dashboard-service-info">
+                                        <strong>{service.serviceName}</strong>
+                                        <small>{service.category} · {formatPrice(service.price)}</small>
+                                    </div>
+                                </div>
+                                <div className="dashboard-service-controls">
+                                    <StatusPill value={service.status} />
+                                    <button className="service-action-button service-action-edit" disabled={busy === service._id} onClick={() => setEditing(service)} type="button">
+                                        <Pencil size={15} /> Edit
+                                    </button>
+                                    <button className="service-action-button service-action-pause" disabled={busy === service._id} onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">
+                                        {service.isActive ? <Pause size={15} /> : <Play size={15} />}
+                                        {service.isActive ? "Pause" : "Resume"}
+                                    </button>
+                                    <button className="service-action-button service-action-remove" disabled={busy === service._id} onClick={() => setPendingDelete(service)} type="button">
+                                        <Trash2 size={15} /> Remove
+                                    </button>
                                 </div>
                             </article>
                         ))}
                     </div>
                 ) : <p className="empty-note">Your first service is a few details away.</p>}
             </section>
+            <ConfirmDialog
+                busy={deleting}
+                confirmLabel="Delete"
+                description={pendingDelete ? <>Delete <strong>{pendingDelete.serviceName}</strong>? This cannot be undone.</> : ""}
+                icon={Trash2}
+                onCancel={() => setPendingDelete(null)}
+                onConfirm={() => pendingDelete && void deleteService(pendingDelete)}
+                open={Boolean(pendingDelete)}
+                title="Delete this service?"
+                tone="danger"
+            />
         </div>
     )
 }
@@ -392,28 +429,111 @@ function ServiceEditor({
     const [description, setDescription] = useState(service?.description || "")
     const [price, setPrice] = useState(service ? String(service.price) : "")
     const [location, setLocation] = useState(service?.location || "")
-    const [existingImages, setExistingImages] = useState<string[]>(service?.images || [])
-    const [files, setFiles] = useState<File[]>([])
+    const [primaryUrl, setPrimaryUrl] = useState(service?.images?.[0] || "")
+    const [primaryFile, setPrimaryFile] = useState<File | null>(null)
+    const [primaryPreview, setPrimaryPreview] = useState("")
+    const [optionalUrls, setOptionalUrls] = useState<string[]>(service?.images?.slice(1) || [])
+    const [optionalFiles, setOptionalFiles] = useState<File[]>([])
+    const [optionalPreviews, setOptionalPreviews] = useState<string[]>([])
+    const [photoError, setPhotoError] = useState("")
     const [submitting, setSubmitting] = useState(false)
+    const primaryInputRef = useRef<HTMLInputElement>(null)
+    const optionalInputRef = useRef<HTMLInputElement>(null)
+    const primaryPreviewRef = useRef("")
+    const optionalPreviewsRef = useRef<string[]>([])
+
+    useEffect(() => {
+        primaryPreviewRef.current = primaryPreview
+    }, [primaryPreview])
+
+    useEffect(() => {
+        optionalPreviewsRef.current = optionalPreviews
+    }, [optionalPreviews])
+
+    useEffect(() => {
+        return () => {
+            if (primaryPreviewRef.current) URL.revokeObjectURL(primaryPreviewRef.current)
+            optionalPreviewsRef.current.forEach((url) => URL.revokeObjectURL(url))
+        }
+    }, [])
+
+    function setPrimary(file: File | null) {
+        if (primaryPreview) URL.revokeObjectURL(primaryPreview)
+        if (!file) {
+            setPrimaryFile(null)
+            setPrimaryPreview("")
+            return
+        }
+        if (file.size > 4 * 1024 * 1024) {
+            setPhotoError("Primary photo must be 4 MB or smaller.")
+            return
+        }
+        setPhotoError("")
+        setPrimaryFile(file)
+        setPrimaryPreview(URL.createObjectURL(file))
+    }
+
+    function addOptional(files: File[]) {
+        const remaining = 7 - optionalUrls.length - optionalFiles.length
+        const accepted: File[] = []
+        for (const file of files.slice(0, Math.max(0, remaining))) {
+            if (file.size > 4 * 1024 * 1024) {
+                setPhotoError("Each photo must be 4 MB or smaller.")
+                continue
+            }
+            accepted.push(file)
+        }
+        if (!accepted.length) return
+        setPhotoError("")
+        setOptionalFiles((current) => [...current, ...accepted])
+        setOptionalPreviews((current) => [...current, ...accepted.map((file) => URL.createObjectURL(file))])
+    }
+
+    function removeOptionalUrl(index: number) {
+        setOptionalUrls((current) => current.filter((_, i) => i !== index))
+    }
+
+    function removeOptionalFile(index: number) {
+        setOptionalPreviews((current) => {
+            const url = current[index]
+            if (url) URL.revokeObjectURL(url)
+            return current.filter((_, i) => i !== index)
+        })
+        setOptionalFiles((current) => current.filter((_, i) => i !== index))
+    }
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        const hasPrimary = Boolean(primaryFile || primaryUrl)
+        if (!hasPrimary) {
+            setPhotoError("Add a primary photo before submitting.")
+            return
+        }
+        setPhotoError("")
         setSubmitting(true)
         try {
-            const images = [...existingImages]
-            for (const file of files) {
+            let primary = primaryUrl
+            if (primaryFile) {
+                const data = new FormData()
+                data.append("image", primaryFile)
+                const result = await apiRequest<{ url: string }>("/api/uploads/images", { method: "POST", body: data })
+                primary = result.url
+            }
+            const uploadedOptional: string[] = []
+            for (const file of optionalFiles) {
                 const data = new FormData()
                 data.append("image", file)
                 const result = await apiRequest<{ url: string }>("/api/uploads/images", { method: "POST", body: data })
-                images.push(result.url)
+                uploadedOptional.push(result.url)
             }
+            const images = [primary, ...optionalUrls, ...uploadedOptional].filter(Boolean).slice(0, 8)
             const payload = {
                 serviceName: name,
                 category,
                 description,
                 price: Number(price),
                 location,
-                images: images.slice(0, 8),
+                images,
             }
             await apiRequest(
                 service ? `/api/services/${service._id}` : "/api/services",
@@ -428,6 +548,9 @@ function ServiceEditor({
         }
     }
 
+    const primaryDisplay = primaryPreview || primaryUrl
+    const optionalCount = optionalUrls.length + optionalFiles.length
+
     return (
         <form className="stack-form service-editor" onSubmit={submit}>
             <div className="form-grid">
@@ -437,13 +560,129 @@ function ServiceEditor({
                 <label>Location<input maxLength={120} onChange={(event) => setLocation(event.target.value)} placeholder="City, state, or destination" required value={location} /></label>
             </div>
             <label>Description<textarea maxLength={4000} onChange={(event) => setDescription(event.target.value)} placeholder="Share your approach, what's included, and what you love about your work…" required rows={4} value={description} /></label>
-            <label>Service photos <span className="optional-label">Up to 8, 4 MB each</span><ServicePhotoPicker
-                existingImages={service?.images || []}
-                onFileChange={newFiles => setFiles(newFiles)}
-                onRemove={url => setExistingImages(prev => prev.filter((u) => u !== url))}
-                maxImages={8}
-                maxSizeMB={4} /></label>
-            {service?.images.length ? <p className="form-helper">{service.images.length} existing image{service.images.length > 1 ? "s" : ""} will be kept.</p> : null}
+
+            <div className="service-photo-fields">
+                <div className="service-photo-field">
+                    <div className="service-photo-field-heading">
+                        <span>Primary photo <span className="service-photo-required">(required)</span></span>
+                        <small>1 image · 4 MB max</small>
+                    </div>
+                    {primaryDisplay ? (
+                        <div className="service-photo-preview-card service-photo-preview-card-primary">
+                            <img alt="Primary service photo" src={primaryDisplay} />
+                            <button
+                                aria-label="Remove primary photo"
+                                className="service-photo-remove"
+                                onClick={() => {
+                                    setPrimary(null)
+                                    setPrimaryUrl("")
+                                    if (primaryInputRef.current) primaryInputRef.current.value = ""
+                                }}
+                                type="button"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    ) : (
+                        <div
+                            className={photoError && !primaryDisplay ? "service-drop-zone service-drop-zone-error" : "service-drop-zone"}
+                            onClick={() => primaryInputRef.current?.click()}
+                            onDragOver={(event) => event.preventDefault()}
+                            onDrop={(event) => {
+                                event.preventDefault()
+                                const file = event.dataTransfer.files?.[0] || null
+                                setPrimary(file)
+                            }}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault()
+                                    primaryInputRef.current?.click()
+                                }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                        >
+                            <ImageUp size={22} />
+                            <strong>Add primary photo</strong>
+                            <span>Click or drag and drop</span>
+                        </div>
+                    )}
+                    <input
+                        accept="image/*"
+                        className="service-photo-input"
+                        onChange={(event) => {
+                            setPrimary(event.target.files?.[0] || null)
+                            event.target.value = ""
+                        }}
+                        ref={primaryInputRef}
+                        type="file"
+                    />
+                </div>
+
+                <div className="service-photo-field">
+                    <div className="service-photo-field-heading">
+                        <span>More photos <span className="service-photo-optional">(optional)</span></span>
+                        <small>{optionalCount}/7 images · 4 MB each</small>
+                    </div>
+                    {(optionalUrls.length > 0 || optionalFiles.length > 0) && (
+                        <div className="service-photo-grid">
+                            {optionalUrls.map((url, index) => (
+                                <div className="service-photo-preview-card" key={`url-${url}-${index}`}>
+                                    <img alt={`Service photo ${index + 2}`} src={url} />
+                                    <button aria-label="Remove photo" className="service-photo-remove" onClick={() => removeOptionalUrl(index)} type="button">
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                            {optionalPreviews.map((url, index) => (
+                                <div className="service-photo-preview-card" key={`file-${url}`}>
+                                    <img alt={`New service photo ${index + 1}`} src={url} />
+                                    <button aria-label="Remove photo" className="service-photo-remove" onClick={() => removeOptionalFile(index)} type="button">
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {optionalCount < 7 && (
+                        <div
+                            className="service-drop-zone"
+                            onClick={() => optionalInputRef.current?.click()}
+                            onDragOver={(event) => event.preventDefault()}
+                            onDrop={(event) => {
+                                event.preventDefault()
+                                addOptional(Array.from(event.dataTransfer.files || []))
+                            }}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault()
+                                    optionalInputRef.current?.click()
+                                }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                        >
+                            <ImageUp size={22} />
+                            <strong>Add more photos</strong>
+                            <span>Click or drag and drop</span>
+                        </div>
+                    )}
+                    <input
+                        accept="image/*"
+                        className="service-photo-input"
+                        multiple
+                        onChange={(event) => {
+                            addOptional(Array.from(event.target.files || []))
+                            event.target.value = ""
+                        }}
+                        ref={optionalInputRef}
+                        type="file"
+                    />
+                </div>
+            </div>
+
+            {photoError && <p className="form-error service-photo-error" role="alert"><CircleAlert size={15} /> {photoError}</p>}
+
             <div className="form-actions">
                 <button className="button button-dark" disabled={submitting} type="submit">{submitting ? "Saving…" : service ? "Save changes" : "Submit for review"} <ArrowUpRight size={16} /></button>
                 {service && <button className="button button-outline" onClick={onCancel} type="button">Cancel</button>}
