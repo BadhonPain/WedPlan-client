@@ -1,7 +1,12 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+    addOAuthServerContext,
+    APIError,
+    createAuthMiddleware,
+    getOAuthState,
+} from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 
 const mongoUri = process.env.MONGODB_URI;
@@ -24,7 +29,15 @@ export const auth = betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     hooks: {
         before: createAuthMiddleware(async (ctx) => {
+            if (ctx.path === "/sign-in/social") {
+                const role = ctx.body.additionalData?.role
+                await addOAuthServerContext({
+                    role: role === "vendor" ? "vendor" : "customer",
+                })
+                return
+            }
             if (ctx.path !== "/sign-up/email") return
+
             const password = ctx.body.password
             if (
                 typeof password !== "string" ||
@@ -41,14 +54,24 @@ export const auth = betterAuth({
     databaseHooks: {
         user: {
             create: {
-                before: async (user) => ({
-                    data: {
-                        ...user,
-                        role: user.role === "vendor" ? "vendor" : "customer",
-                        isBlocked: false,
-                        subscriptionPlan: "free",
-                    },
-                }),
+                before: async (user) => {
+                    const oauthState = await getOAuthState()
+                    const requestedRole =
+                        oauthState?.serverContext?.role === "vendor"
+                            ? "vendor"
+                            : "customer"
+
+                    return {
+                        data: {
+                            ...user,
+                            role: user.role === "vendor" || requestedRole === "vendor"
+                                ? "vendor"
+                                : "customer",
+                            isBlocked: false,
+                            subscriptionPlan: "free",
+                        },
+                    }
+                },
             },
         },
     },
