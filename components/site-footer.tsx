@@ -13,7 +13,7 @@ export function SiteFooter() {
                         <strong>WedPlan</strong>
                     </Link>
                     <p>Find the people who make your day feel like yours. Thoughtfully chosen wedding professionals, all in one place.</p>
-                    <a className="footer-social" aria-label="Social media" href="https://instagram.com" rel="noreferrer" target="_blank">
+                    <a className="footer-social" aria-label="Social media" href="https://www.instagram.com/mr_pain_102" rel="noreferrer" target="_blank">
                         <AtSign size={17} />
                     </a>
                 </div>
@@ -32,7 +32,7 @@ export function SiteFooter() {
                 </div>
                 <div>
                     <h2>Get in touch</h2>
-                    <a href="mailto:hello@wedplan.com"><Mail size={15} /> hello@wedplan.com</a>
+                    <a href="mailto:badhonpain48@gmail.com"><Mail size={15} /> team@wedplan.com</a>
                     <a href="tel:+14158904321"><Phone size={15} /> +1 (415) 890-4321</a>
                     <span><MapPin size={15} /> San Francisco, CA</span>
                 </div>
