@@ -2,9 +2,10 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { FormEvent, useEffect, useRef, useState } from "react"
+import { FormEvent, useEffect, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Camera, ShieldCheck } from "lucide-react"
 import { toast } from "@/components/toast"
+import { ProfilePhotoPicker } from "@/components/profile-photo-picker"
 import { useSession } from "@/lib/auth-client"
 import { apiRequest } from "@/lib/wedplan"
 
@@ -48,7 +49,6 @@ function ProfileEditor({
     const [imageFile, setImageFile] = useState<File | null>(null)
     const [businessName, setBusinessName] = useState(user.businessName)
     const [saving, setSaving] = useState(false)
-    const imageFileInput = useRef<HTMLInputElement>(null)
 
     async function saveProfile(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -71,7 +71,6 @@ function ProfileEditor({
             await refreshSession({ query: { disableCookieCache: true } })
             if (imageFile) {
                 setImage("")
-                if (imageFileInput.current) imageFileInput.current.value = ""
             }
             setImageFile(null)
             toast("Your profile has been updated.")
@@ -93,8 +92,20 @@ function ProfileEditor({
                     <label>Full name<input autoComplete="name" maxLength={100} onChange={(event) => setName(event.target.value)} required value={name} /></label>
                     <label>Email address<input disabled value={user.email} /></label>
                     {user.role === "vendor" && <label>Business name<input maxLength={120} onChange={(event) => setBusinessName(event.target.value)} placeholder="Your studio or business" value={businessName} /></label>}
-                    <label>Profile image URL<input onChange={(event) => { setImage(event.target.value); setImageFile(null) }} placeholder="https://…" type="url" value={image} /></label>
-                    {user.role !== "admin" && <label>Upload a new profile photo <span className="optional-label">Optional · 4 MB max</span><input accept="image/*" onChange={(event) => setImageFile(event.target.files?.[0] || null)} ref={imageFileInput} type="file" /></label>}
+                    <ProfilePhotoPicker
+                        allowUpload={user.role !== "admin"}
+                        file={imageFile}
+                        id="profile-photo"
+                        imageUrl={image}
+                        name={name}
+                        onFileChange={setImageFile}
+                        onImageClear={() => setImage("")}
+                    />
+                    <label className="photo-url-field">
+                        Or use an image link
+                        <span className="optional-label">Paste a URL instead of uploading</span>
+                        <input onChange={(event) => { setImage(event.target.value); setImageFile(null) }} placeholder="https://…" type="url" value={image} />
+                    </label>
                     <div className="profile-role">
                         <ShieldCheck size={17} /><span>Your account type: <strong>{user.role === "vendor" ? "Wedding professional" : user.role === "admin" ? "Administrator" : "Customer"}</strong>. To keep your account safe, role and Premium access cannot be changed here.</span>
                     </div>

@@ -306,8 +306,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .auth-story { position: relative; min-height: 700px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--border); padding: 72px clamp(42px,8vw,130px); background: var(--surface); color: var(--ivory); }
 .auth-story::before { position: absolute; inset: 0; background: linear-gradient(130deg,color-mix(in srgb, var(--night) 92%, transparent),color-mix(in srgb, var(--surface) 84%, transparent)),url("https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85") center/cover; content: ""; }
 .auth-story > * { position: relative; }
-.auth-back { position: absolute; top: 40px; left: clamp(42px,8vw,130px); display: inline-flex; align-items: center; gap: 7px; color: var(--lavender); font-size: 12px; }
-.auth-back:hover { color: var(--ivory); }
+.auth-back { position: absolute; z-index: 1; top: 34px; left: clamp(42px,8vw,130px); min-height: 41px; border: 1px solid color-mix(in srgb, var(--ivory) 26%, transparent); border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; padding: 0 19px 0 15px; background: color-mix(in srgb, var(--night) 46%, transparent); color: var(--ivory); font-size: 13.5px; font-weight: 500; letter-spacing: .1px; box-shadow: 0 14px 34px -26px color-mix(in srgb, var(--night) 95%, transparent); backdrop-filter: blur(14px); transition: border-color .2s ease, background .2s ease, color .2s ease, transform .2s ease; }
+.auth-back svg { color: var(--violet); transition: color .2s ease; }
+.auth-back:hover { border-color: color-mix(in srgb, var(--ivory) 58%, transparent); background: color-mix(in srgb, var(--ivory) 14%, transparent); color: var(--ivory); transform: translateY(-1px); }
+.auth-back:hover svg { color: var(--blush); }
 .auth-story-kicker { display: inline-flex; align-items: center; gap: 7px; color: var(--blush); font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
 .auth-story h1 { margin: 23px 0 17px; color: var(--ivory); font-family: var(--serif); font-size: clamp(50px,6vw,78px); font-weight: 500; letter-spacing: -2px; line-height: .98; }
 .auth-story h1 em { color: var(--violet); font-weight: 500; }
@@ -318,7 +320,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .auth-story-note small { color: var(--lavender); font-size: 11.5px; }
 .auth-story-flower { position: absolute; right: -29px; bottom: -96px; color: color-mix(in srgb, var(--ivory) 5%, transparent); font-size: 280px; }
 .auth-panel { width: min(470px,calc(100% - 56px)); align-self: center; justify-self: center; padding: 52px 0; }
-.auth-mobile-brand { display: none; }
+.auth-back-mobile { display: none; }
 .auth-panel-heading { margin-bottom: 23px; }
 .auth-panel-heading h2 { margin: 7px 0 7px; color: var(--ivory); font-family: var(--serif); font-size: 36px; font-weight: 500; letter-spacing: -.7px; line-height: 1.1; }
 .auth-panel-heading p { margin: 0; color: var(--lavender); font-size: 13px; }
@@ -474,6 +476,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .profile-role svg { flex: 0 0 auto; color: var(--violet); }
 .profile-role strong { color: var(--ivory); }
 
+.photo-picker { position: relative; border: 1px dashed color-mix(in srgb, var(--border) 82%, var(--violet)); border-radius: 14px; display: flex; align-items: center; gap: 15px; padding: 16px; background: linear-gradient(140deg,color-mix(in srgb, var(--violet) 8%, transparent),color-mix(in srgb, var(--surface) 92%, transparent)); transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+.photo-picker:focus-within { border-color: var(--violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 16%, transparent); }
+.photo-picker-disabled { opacity: .62; }
+.photo-picker-preview { position: relative; flex: 0 0 auto; width: 68px; height: 68px; border: 1px solid color-mix(in srgb, var(--ivory) 12%, transparent); border-radius: 50%; display: grid; place-items: center; overflow: visible; background: color-mix(in srgb, var(--violet) 16%, var(--surface)); color: var(--violet); font-family: var(--font-sans), Arial, sans-serif; }
+.photo-picker-preview > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.photo-picker-initial { font-size: 26px; font-weight: 600; line-height: 1; }
+.photo-picker-badge { position: absolute; right: -2px; bottom: -1px; width: 25px; height: 25px; border: 2px solid var(--surface); border-radius: 50%; display: grid; place-items: center; background: var(--violet); color: var(--night); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--night) 90%, transparent); }
+.photo-picker-body { min-width: 0; flex: 1; }
+.photo-picker-title { display: flex; align-items: center; gap: 7px; }
+.photo-picker-title strong { color: var(--ivory); font-size: 13.5px; font-weight: 600; }
+.photo-picker-title span { border-radius: 999px; padding: 2px 7px; background: color-mix(in srgb, var(--lavender) 12%, transparent); color: var(--lavender); font-size: 9.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.photo-picker-body > p { margin: 4px 0 11px; color: var(--lavender); font-size: 11.5px; line-height: 1.6; }
+.photo-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.photo-picker-remove { border: 0; display: inline-flex; align-items: center; gap: 5px; padding: 0 3px; background: none; color: color-mix(in srgb, var(--error) 76%, var(--lavender)); cursor: pointer; font-size: 12px; font-weight: 500; transition: color .2s ease; }
+.photo-picker-remove:hover:not(:disabled) { color: var(--error); }
+.photo-picker-remove:disabled { cursor: not-allowed; opacity: .6; }
+.photo-picker-file { display: block; margin-top: 9px; overflow: hidden; color: var(--lavender); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.photo-picker-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.photo-url-field > .optional-label { margin-left: 0; }
+
 .payment-page { min-height: 68vh; display: grid; place-items: center; padding: 50px 20px; }
 .payment-card { width: min(510px,100%); border: 1px solid var(--border); border-radius: 20px; padding: 42px; background: var(--surface); text-align: center; box-shadow: 0 30px 70px -50px color-mix(in srgb, var(--violet) 70%, transparent); }
 .payment-symbol { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
@@ -582,8 +604,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .auth-page { display: block; }
   .auth-story { display: none; }
   .auth-panel { width: min(460px,calc(100% - 38px)); padding: 37px 0 48px; }
-  .auth-mobile-brand { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 30px; color: var(--violet); font-family: var(--serif); font-size: 20px; font-weight: 500; }
-  .auth-mobile-brand .brand-mark { width: 30px; height: 30px; }
+  .auth-back-mobile { min-height: 41px; border: 1px solid var(--border); border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-bottom: 30px; padding: 0 19px 0 15px; background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ivory); font-size: 13.5px; font-weight: 500; transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+  .auth-back-mobile svg { color: var(--violet); }
+  .auth-back-mobile:hover { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, transparent); transform: translateY(-1px); }
   .auth-panel-heading h2 { font-size: 32px; }
   .dashboard-page { display: block; }
   .dashboard-sidebar { position: static; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--border); padding: 11px 16px; }
@@ -624,6 +647,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .transaction-row > strong { grid-column: 3; grid-row: 1; }
   .profile-heading h1 { font-size: 36px; }
   .profile-panel { padding: 18px; }
+  .photo-picker { gap: 12px; padding: 13px; }
+  .photo-picker-preview { width: 56px; height: 56px; }
+  .photo-picker-initial { font-size: 22px; }
+  .photo-picker-badge { width: 22px; height: 22px; }
+  .photo-picker-title strong { font-size: 13px; }
   .payment-card { padding: 29px 20px; }
   .payment-card h1 { font-size: 32px; }
 }
