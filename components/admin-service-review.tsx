@@ -140,7 +140,7 @@ export function AdminServiceReview({ id }: { id: string }) {
     return (
         <article className="review-detail">
             <div className="review-detail-top">
-                <Link className="back-link" href="/dashboard/admin/services"><ArrowLeft size={15} /> Review services</Link>
+                <Link className="button button-outline button-small review-back-button" href="/dashboard/admin/services"><ArrowLeft size={15} /> Review services</Link>
                 <StatusPill value={service.status} />
             </div>
 

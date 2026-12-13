@@ -13,6 +13,7 @@ import {
     CircleDollarSign,
     ClipboardList,
     Crown,
+    Eye,
     ImageUp,
     LayoutDashboard,
     LogOut,
@@ -25,6 +26,7 @@ import {
     ShieldCheck,
     Store,
     Trash2,
+    Undo2,
     Users,
     X,
 } from "lucide-react"
@@ -94,7 +96,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
     const [search, setSearch] = useState("")
     const [roleFilter, setRoleFilter] = useState("")
     const [serviceSearch, setServiceSearch] = useState("")
-    const [serviceStatus, setServiceStatus] = useState("")
+    const [serviceStatus, setServiceStatus] = useState("pending")
 
     const loadData = useCallback(async () => {
         if (!role) return
@@ -120,7 +122,6 @@ export function Dashboard({ segments }: { segments: string[] }) {
             } else if (role === "admin" && section === "services" && !detailId) {
                 const params = new URLSearchParams()
                 if (serviceSearch.trim()) params.set("search", serviceSearch.trim())
-                if (serviceStatus) params.set("status", serviceStatus)
                 const result = await apiRequest<{ services: Service[] }>(`/api/admin/services?${params}`)
                 setServices(result.services)
             } else if (role === "admin" && section === "transactions") {
@@ -132,7 +133,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
         } finally {
             setLoading(false)
         }
-    }, [detailId, role, roleFilter, search, section, serviceSearch, serviceStatus])
+    }, [detailId, role, roleFilter, search, section, serviceSearch])
 
     useEffect(() => {
         if (isPending) return
@@ -870,6 +871,23 @@ function AdminServices({
     const [busy, setBusy] = useState("")
     const [pendingDelete, setPendingDelete] = useState<Service | null>(null)
     const [deleting, setDeleting] = useState(false)
+    const [pendingReject, setPendingReject] = useState<Service | null>(null)
+    const [rejecting, setRejecting] = useState(false)
+
+    const counts = {
+        pending: services.filter((service) => service.status === "pending").length,
+        approved: services.filter((service) => service.status === "approved").length,
+        rejected: services.filter((service) => service.status === "rejected").length,
+        all: services.length,
+    }
+    const activeTab = status || "all"
+    const visibleServices = activeTab === "all" ? services : services.filter((service) => service.status === activeTab)
+    const tabs = [
+        { value: "pending", label: "Pending", count: counts.pending },
+        { value: "approved", label: "Approved", count: counts.approved },
+        { value: "rejected", label: "Rejected", count: counts.rejected },
+        { value: "all", label: "All", count: counts.all },
+    ]
 
     async function updateService(service: Service, updates: Record<string, unknown>) {
         setBusy(service._id)
@@ -883,6 +901,21 @@ function AdminServices({
             setBusy("")
         }
     }
+
+    async function rejectService(service: Service) {
+        setRejecting(true)
+        try {
+            await apiRequest(`/api/admin/services/${service._id}`, { method: "PATCH", body: JSON.stringify({ status: "rejected" }) })
+            toast("Service review updated.")
+            setPendingReject(null)
+            onRefresh()
+        } catch (cause) {
+            toast(cause instanceof Error ? cause.message : "Could not update this service.", "error")
+        } finally {
+            setRejecting(false)
+        }
+    }
+
     async function deleteService(service: Service) {
         setDeleting(true)
         try {
@@ -896,39 +929,106 @@ function AdminServices({
             setDeleting(false)
         }
     }
+
     return (
         <section className="dashboard-panel">
             <div className="panel-heading"><div><span className="eyebrow">Quality first</span><h2>Review submitted services</h2><p>Open any submission to see the full listing before deciding.</p></div></div>
-            <div className="admin-filters">
-                <input onChange={(event) => onSearch(event.target.value)} placeholder="Search service, description, or location" value={search} />
-                <select onChange={(event) => onStatusChange(event.target.value)} value={status}>
-                    <option value="">All review statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                </select>
+            <div className="admin-services-toolbar">
+                <div className="admin-review-tabs" role="tablist" aria-label="Service review status">
+                    {tabs.map((tab) => (
+                        <button
+                            aria-selected={activeTab === tab.value}
+                            className={activeTab === tab.value ? "admin-review-tab admin-review-tab-active" : "admin-review-tab"}
+                            key={tab.value}
+                            onClick={() => onStatusChange(tab.value === "all" ? "" : tab.value)}
+                            role="tab"
+                            type="button"
+                        >
+                            {tab.label}
+                            <span className="admin-review-tab-count">{tab.count}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="admin-filters admin-filters-compact">
+                    <input onChange={(event) => onSearch(event.target.value)} placeholder="Search service, description, or location" value={search} />
+                </div>
             </div>
             <div className="admin-list">
-                {services.map((service) => (
-                    <article className="admin-service-row admin-service-row-clickable" key={service._id}>
-                        <Link
-                            aria-label={`Open the full review for ${service.serviceName}`}
-                            className="admin-service-hit"
-                            href={`/dashboard/admin/services/${service._id}`}
-                        />
-                        <span className="dashboard-service-image" style={service.images[0] ? { backgroundImage: `url("${service.images[0]}")` } : undefined} />
-                        <div className="admin-service-copy"><strong>{service.serviceName}</strong><small>{service.category} · {service.location} · {formatPrice(service.price)}</small><p>{service.description}</p></div>
-                        <StatusPill value={service.status} />
+                {visibleServices.map((service) => (
+                    <article className="admin-service-row" key={service._id}>
+                        <div className="admin-service-main">
+                            <div className="dashboard-service-thumb admin-service-thumb">
+                                {service.images[0] ? (
+                                    <img alt={service.serviceName} src={service.images[0]} />
+                                ) : (
+                                    <span className="dashboard-service-thumb-empty">No photo</span>
+                                )}
+                            </div>
+                            <div className="admin-service-copy">
+                                <div className="admin-service-title-row">
+                                    <strong>{service.serviceName}</strong>
+                                    <StatusPill value={service.status} />
+                                </div>
+                                <small>{service.category} · {service.location} · {formatPrice(service.price)}</small>
+                                <p>{service.description}</p>
+                            </div>
+                        </div>
                         <div className="admin-service-actions">
-                            {service.status !== "approved" && <button className="button button-dark button-small" disabled={busy === service._id} onClick={() => void updateService(service, { status: "approved" })} type="button"><Check size={14} /> Approve</button>}
-                            {service.status !== "rejected" && <button className="button button-outline button-small" disabled={busy === service._id} onClick={() => void updateService(service, { status: "rejected" })} type="button">Reject</button>}
-                            {service.status === "approved" && <button className="button button-outline button-small" disabled={busy === service._id} onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">{service.isActive ? "Pause" : "Activate"}</button>}
-                            <button className="danger-action" disabled={busy === service._id} onClick={() => setPendingDelete(service)} type="button">Delete</button>
+                            <Link className="service-action-button service-action-neutral" href={`/dashboard/admin/services/${service._id}`}>
+                                <Eye size={15} /> View
+                            </Link>
+                            {service.status === "pending" && (
+                                <button className="service-action-button service-action-approve" disabled={busy === service._id} onClick={() => void updateService(service, { status: "approved" })} type="button">
+                                    <Check size={15} /> Approve
+                                </button>
+                            )}
+                            {service.status === "pending" && (
+                                <button className="service-action-button service-action-reject" disabled={busy === service._id} onClick={() => setPendingReject(service)} type="button">
+                                    <X size={15} /> Reject
+                                </button>
+                            )}
+                            {service.status === "approved" && (
+                                <button className="service-action-button service-action-neutral" disabled={busy === service._id} onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">
+                                    {service.isActive ? <Pause size={15} /> : <Play size={15} />}
+                                    {service.isActive ? "Pause" : "Resume"}
+                                </button>
+                            )}
+                            {service.status === "approved" && (
+                                <button className="service-action-button service-action-reject" disabled={busy === service._id} onClick={() => setPendingReject(service)} type="button">
+                                    <Undo2 size={15} /> Revoke approval
+                                </button>
+                            )}
+                            <button className="service-action-button service-action-remove" disabled={busy === service._id} onClick={() => setPendingDelete(service)} type="button">
+                                <Trash2 size={15} /> Delete
+                            </button>
                         </div>
                     </article>
                 ))}
-                {!services.length && <p className="empty-note">No services have been submitted yet.</p>}
+                {!visibleServices.length && (
+                    <p className="empty-note">
+                        {search.trim()
+                            ? "No services match your search."
+                            : activeTab === "pending"
+                              ? "No services are waiting for review."
+                              : activeTab === "approved"
+                                ? "No approved services yet."
+                                : activeTab === "rejected"
+                                  ? "No rejected services."
+                                  : "No services have been submitted yet."}
+                    </p>
+                )}
             </div>
+            <ConfirmDialog
+                busy={rejecting}
+                confirmLabel={pendingReject?.status === "approved" ? "Revoke approval" : "Reject service"}
+                description={pendingReject ? <> {pendingReject.status === "approved" ? "Revoke approval for" : "Reject"} <strong>{pendingReject.serviceName}</strong>? It will be hidden from customers.</> : ""}
+                icon={pendingReject?.status === "approved" ? Undo2 : X}
+                onCancel={() => setPendingReject(null)}
+                onConfirm={() => pendingReject && void rejectService(pendingReject)}
+                open={Boolean(pendingReject)}
+                title={pendingReject?.status === "approved" ? "Revoke approval?" : "Reject this service?"}
+                tone="danger"
+            />
             <ConfirmDialog
                 busy={deleting}
                 confirmLabel="Delete service"
