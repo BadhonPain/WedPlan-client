@@ -24,7 +24,7 @@ WedPlan brings couples, wedding professionals, and administrators together in on
 - **Client repository:** [BadhonPain/WedPlan-client](https://github.com/BadhonPain/WedPlan-client)
 - **API repository:** [BadhonPain/WedPlan-server](https://github.com/BadhonPain/WedPlan-server)
 - **API health:** [wed-plan-server-three.vercel.app/health](https://wed-plan-server-three.vercel.app/health)
-- **Design reference:** [wedplan.nazmussakib.dev](https://wedplan.nazmussakib.dev/)
+- **Design reference:** [Customer Specification plus AI suggestion plus Self-Thinking]
 
 ## Features
 
