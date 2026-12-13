@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { AdminServiceReview } from "@/components/admin-service-review"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ServicePhotoPicker } from "@/components/service-photo-picker"
 import { StatusPill } from "@/components/status-pill"
 import { toast } from "@/components/toast"
 import { authClient, useSession } from "@/lib/auth-client"
@@ -391,6 +392,7 @@ function ServiceEditor({
     const [description, setDescription] = useState(service?.description || "")
     const [price, setPrice] = useState(service ? String(service.price) : "")
     const [location, setLocation] = useState(service?.location || "")
+    const [existingImages, setExistingImages] = useState<string[]>(service?.images || [])
     const [files, setFiles] = useState<File[]>([])
     const [submitting, setSubmitting] = useState(false)
 
@@ -398,7 +400,7 @@ function ServiceEditor({
         event.preventDefault()
         setSubmitting(true)
         try {
-            const images = [...(service?.images || [])]
+            const images = [...existingImages]
             for (const file of files) {
                 const data = new FormData()
                 data.append("image", file)
@@ -435,7 +437,12 @@ function ServiceEditor({
                 <label>Location<input maxLength={120} onChange={(event) => setLocation(event.target.value)} placeholder="City, state, or destination" required value={location} /></label>
             </div>
             <label>Description<textarea maxLength={4000} onChange={(event) => setDescription(event.target.value)} placeholder="Share your approach, what's included, and what you love about your work…" required rows={4} value={description} /></label>
-            <label>Service photos <span className="optional-label">Up to 8, 4 MB each</span><input accept="image/*" multiple onChange={(event) => setFiles(Array.from(event.target.files || []))} required={!service?.images.length} type="file" /></label>
+            <label>Service photos <span className="optional-label">Up to 8, 4 MB each</span><ServicePhotoPicker
+                existingImages={service?.images || []}
+                onFileChange={newFiles => setFiles(newFiles)}
+                onRemove={url => setExistingImages(prev => prev.filter((u) => u !== url))}
+                maxImages={8}
+                maxSizeMB={4} /></label>
             {service?.images.length ? <p className="form-helper">{service.images.length} existing image{service.images.length > 1 ? "s" : ""} will be kept.</p> : null}
             <div className="form-actions">
                 <button className="button button-dark" disabled={submitting} type="submit">{submitting ? "Saving…" : service ? "Save changes" : "Submit for review"} <ArrowUpRight size={16} /></button>
@@ -570,7 +577,13 @@ function AdminUsers({
             <div className="admin-list">
                 {users.map((user) => (
                     <article className="admin-row" key={user._id}>
-                        <span className="avatar avatar-initial">{user.name?.slice(0, 1) || "W"}</span>
+                        <span className="avatar">
+                            {user.image ? (
+                                <img alt="" src={user.image} />
+                            ) : (
+                                user.name?.slice(0, 1) || "W"
+                            )}
+                        </span>
                         <span className="admin-user-copy"><strong>{user.name}</strong><small>{user.email}</small></span>
                         <StatusPill value={user.role} />
                         <StatusPill value={user.isBlocked ? "blocked" : "active"} />
