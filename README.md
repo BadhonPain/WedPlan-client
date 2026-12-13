@@ -95,3 +95,7 @@ Never expose an admin-registration option in the public sign-up form.
 - The shared MongoDB database currently contains 30 fictional demo vendor listings for preview; remove those records before production use. New vendor listings require admin approval before appearing publicly.
 - Image upload and Stripe Checkout return a clear configuration error until their server-side credentials are added.
 - Run `npm run typecheck`, `npm run lint`, and `npm run build` in the client before deployment.
+
+## Vercel deployment
+
+Deploy this repository as a separate Next.js project. Set `MONGODB_URI`, `MONGODB_DATABASE`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_JWT_AUDIENCE`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_API_URL` in Vercel. Use the production client origin for `BETTER_AUTH_URL`, and the deployed API origin for `NEXT_PUBLIC_API_URL`. Redeploy after changing environment variables.

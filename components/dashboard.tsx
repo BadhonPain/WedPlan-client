@@ -421,7 +421,7 @@ function ServiceEditor({
                 <label>Location<input maxLength={120} onChange={(event) => setLocation(event.target.value)} placeholder="City, state, or destination" required value={location} /></label>
             </div>
             <label>Description<textarea maxLength={4000} onChange={(event) => setDescription(event.target.value)} placeholder="Share your approach, what's included, and what you love about your work…" required rows={4} value={description} /></label>
-            <label>Service photos <span className="optional-label">Up to 8, 5 MB each</span><input accept="image/*" multiple onChange={(event) => setFiles(Array.from(event.target.files || []))} required={!service?.images.length} type="file" /></label>
+            <label>Service photos <span className="optional-label">Up to 8, 4 MB each</span><input accept="image/*" multiple onChange={(event) => setFiles(Array.from(event.target.files || []))} required={!service?.images.length} type="file" /></label>
             {service?.images.length ? <p className="form-helper">{service.images.length} existing image{service.images.length > 1 ? "s" : ""} will be kept.</p> : null}
             <div className="form-actions">
                 <button className="button button-dark" disabled={submitting} type="submit">{submitting ? "Saving…" : service ? "Save changes" : "Submit for review"} <ArrowUpRight size={16} /></button>

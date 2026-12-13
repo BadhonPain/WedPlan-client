@@ -94,7 +94,7 @@ function ProfileEditor({
                     <label>Email address<input disabled value={user.email} /></label>
                     {user.role === "vendor" && <label>Business name<input maxLength={120} onChange={(event) => setBusinessName(event.target.value)} placeholder="Your studio or business" value={businessName} /></label>}
                     <label>Profile image URL<input onChange={(event) => { setImage(event.target.value); setImageFile(null) }} placeholder="https://…" type="url" value={image} /></label>
-                    {user.role !== "admin" && <label>Upload a new profile photo <span className="optional-label">Optional · 5 MB max</span><input accept="image/*" onChange={(event) => setImageFile(event.target.files?.[0] || null)} ref={imageFileInput} type="file" /></label>}
+                    {user.role !== "admin" && <label>Upload a new profile photo <span className="optional-label">Optional · 4 MB max</span><input accept="image/*" onChange={(event) => setImageFile(event.target.files?.[0] || null)} ref={imageFileInput} type="file" /></label>}
                     <div className="profile-role">
                         <ShieldCheck size={17} /><span>Your account type: <strong>{user.role === "vendor" ? "Wedding professional" : user.role === "admin" ? "Administrator" : "Customer"}</strong>. To keep your account safe, role and Premium access cannot be changed here.</span>
                     </div>

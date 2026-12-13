@@ -154,7 +154,7 @@ export function AuthForm({
                         </span>
                     </label>
                     {isSignUp && (
-                        <label>Profile photo <span className="optional-label">Optional · 5 MB max</span><input accept="image/*" onChange={(event) => setProfileImage(event.target.files?.[0] || null)} type="file" /></label>
+                        <label>Profile photo <span className="optional-label">Optional · 4 MB max</span><input accept="image/*" onChange={(event) => setProfileImage(event.target.files?.[0] || null)} type="file" /></label>
                     )}
                     {error && <p className="form-error" role="alert">{error}</p>}
                     <button className="button button-dark button-full auth-submit" disabled={loading} type="submit">
