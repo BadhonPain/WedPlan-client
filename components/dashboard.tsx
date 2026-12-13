@@ -6,6 +6,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react"
 import {
     ArrowUpRight,
     BadgeCheck,
+    Ban,
     CalendarDays,
     Check,
     CircleDollarSign,
@@ -18,9 +19,13 @@ import {
     Settings2,
     ShieldCheck,
     Store,
+    Trash2,
     Users,
     X,
 } from "lucide-react"
+import { AdminServiceReview } from "@/components/admin-service-review"
+import { ConfirmDialog } from "@/components/confirm-dialog"
+import { StatusPill } from "@/components/status-pill"
 import { toast } from "@/components/toast"
 import { authClient, useSession } from "@/lib/auth-client"
 import { apiRequest, formatDate, formatPrice, serviceCategories, type Booking, type Service, type UserProfile } from "@/lib/wedplan"
@@ -72,6 +77,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
     const root = role ? `/dashboard/${role}` : "/dashboard"
     const currentArea = segments[0]
     const section = segments[1] || "overview"
+    const detailId = segments[2]
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
     const [summary, setSummary] = useState<Summary>({})
@@ -105,7 +111,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
                 if (roleFilter) params.set("role", roleFilter)
                 const result = await apiRequest<{ users: UserProfile[] }>(`/api/admin/users?${params}`)
                 setUsers(result.users)
-            } else if (role === "admin" && section === "services") {
+            } else if (role === "admin" && section === "services" && !detailId) {
                 const params = new URLSearchParams()
                 if (serviceSearch.trim()) params.set("search", serviceSearch.trim())
                 if (serviceStatus) params.set("status", serviceStatus)
@@ -120,7 +126,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
         } finally {
             setLoading(false)
         }
-    }, [role, roleFilter, search, section, serviceSearch, serviceStatus])
+    }, [detailId, role, roleFilter, search, section, serviceSearch, serviceStatus])
 
     useEffect(() => {
         if (isPending) return
@@ -137,10 +143,14 @@ export function Dashboard({ segments }: { segments: string[] }) {
             router.replace(root)
             return
         }
+        if (detailId && !(role === "admin" && section === "services")) {
+            router.replace(root)
+            return
+        }
         // This loader resolves asynchronously before it changes dashboard state.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadData()
-    }, [currentArea, isPending, loadData, role, root, router, section, session?.user])
+    }, [currentArea, detailId, isPending, loadData, role, root, router, section, session?.user])
 
     const navItems = useMemo(() => role ? navigation[role as keyof typeof navigation] || [] : [], [role])
 
@@ -192,7 +202,7 @@ export function Dashboard({ segments }: { segments: string[] }) {
 
             <section className="dashboard-main">
                 <header className="dashboard-topbar">
-                    <div><span className="eyebrow">{role === "admin" ? "WedPlan administration" : role === "vendor" ? "Your business, beautifully" : "Your celebration"}</span><h1>{titles[section]}</h1></div>
+                    <div><span className="eyebrow">{role === "admin" ? "WedPlan administration" : role === "vendor" ? "Your business, beautifully" : "Your celebration"}</span><h1>{role === "admin" && section === "services" ? (detailId ? "Service review" : "Review services") : titles[section]}</h1></div>
                     {role === "vendor" && section === "services" && (
                         <a className="button button-dark" href="#add-service"><Plus size={17} /> Add a service</a>
                     )}
@@ -225,14 +235,18 @@ export function Dashboard({ segments }: { segments: string[] }) {
                             />
                         )}
                         {role === "admin" && section === "services" && (
-                            <AdminServices
-                                onRefresh={loadData}
-                                onSearch={setServiceSearch}
-                                onStatusChange={setServiceStatus}
-                                search={serviceSearch}
-                                services={services}
-                                status={serviceStatus}
-                            />
+                            detailId ? (
+                                <AdminServiceReview id={detailId} />
+                            ) : (
+                                <AdminServices
+                                    onRefresh={loadData}
+                                    onSearch={setServiceSearch}
+                                    onStatusChange={setServiceStatus}
+                                    search={serviceSearch}
+                                    services={services}
+                                    status={serviceStatus}
+                                />
+                            )
                         )}
                         {role === "admin" && section === "transactions" && (
                             <AdminTransactions transactions={transactions} />
@@ -533,13 +547,20 @@ function AdminUsers({
     onRoleFilter: (value: string) => void
     onRefresh: () => void
 }) {
+    const [pendingBlock, setPendingBlock] = useState<UserProfile | null>(null)
+    const [blocking, setBlocking] = useState(false)
+
     async function toggleBlock(user: UserProfile) {
+        setBlocking(true)
         try {
             await apiRequest(`/api/admin/users/${user._id}/block`, { method: "PATCH", body: JSON.stringify({ isBlocked: !user.isBlocked }) })
             toast(user.isBlocked ? "Account unblocked." : "Account blocked.")
+            setPendingBlock(null)
             onRefresh()
         } catch (cause) {
             toast(cause instanceof Error ? cause.message : "Could not update account.", "error")
+        } finally {
+            setBlocking(false)
         }
     }
     return (
@@ -553,11 +574,28 @@ function AdminUsers({
                         <span className="admin-user-copy"><strong>{user.name}</strong><small>{user.email}</small></span>
                         <StatusPill value={user.role} />
                         <StatusPill value={user.isBlocked ? "blocked" : "active"} />
-                        <button className={user.isBlocked ? "button button-outline button-small" : "button button-dark button-small"} onClick={() => void toggleBlock(user)} type="button">{user.isBlocked ? "Unblock" : "Block"}</button>
+                        <button className={user.isBlocked ? "button button-outline button-small" : "button button-dark button-small"} onClick={() => setPendingBlock(user)} type="button">{user.isBlocked ? "Unblock" : "Block"}</button>
                     </article>
                 ))}
                 {!users.length && <p className="empty-note">No accounts match your search.</p>}
             </div>
+            <ConfirmDialog
+                busy={blocking}
+                confirmLabel={pendingBlock?.isBlocked ? "Unblock this account" : "Block this account"}
+                description={
+                    pendingBlock
+                        ? pendingBlock.isBlocked
+                            ? <><strong>{pendingBlock.name}</strong> ({pendingBlock.email}) will be able to sign in and use WedPlan again.</>
+                            : <><strong>{pendingBlock.name}</strong> ({pendingBlock.email}) will be signed out and will no longer be able to sign in or use WedPlan until you unblock the account.</>
+                        : ""
+                }
+                icon={pendingBlock?.isBlocked ? ShieldCheck : Ban}
+                onCancel={() => setPendingBlock(null)}
+                onConfirm={() => pendingBlock && void toggleBlock(pendingBlock)}
+                open={Boolean(pendingBlock)}
+                title={pendingBlock?.isBlocked ? "Unblock this account?" : "Block this account?"}
+                tone={pendingBlock?.isBlocked ? "primary" : "danger"}
+            />
         </section>
     )
 }
@@ -577,27 +615,38 @@ function AdminServices({
     onStatusChange: (value: string) => void
     onRefresh: () => void
 }) {
+    const [busy, setBusy] = useState("")
+    const [pendingDelete, setPendingDelete] = useState<Service | null>(null)
+    const [deleting, setDeleting] = useState(false)
+
     async function updateService(service: Service, updates: Record<string, unknown>) {
+        setBusy(service._id)
         try {
             await apiRequest(`/api/admin/services/${service._id}`, { method: "PATCH", body: JSON.stringify(updates) })
             toast("Service review updated.")
             onRefresh()
         } catch (cause) {
             toast(cause instanceof Error ? cause.message : "Could not update this service.", "error")
+        } finally {
+            setBusy("")
         }
     }
     async function deleteService(service: Service) {
+        setDeleting(true)
         try {
             await apiRequest(`/api/admin/services/${service._id}`, { method: "DELETE" })
             toast("Service removed from the marketplace.")
+            setPendingDelete(null)
             onRefresh()
         } catch (cause) {
             toast(cause instanceof Error ? cause.message : "Could not remove this service.", "error")
+        } finally {
+            setDeleting(false)
         }
     }
     return (
         <section className="dashboard-panel">
-            <div className="panel-heading"><div><span className="eyebrow">Quality first</span><h2>Review submitted services</h2></div></div>
+            <div className="panel-heading"><div><span className="eyebrow">Quality first</span><h2>Review submitted services</h2><p>Open any submission to see the full listing before deciding.</p></div></div>
             <div className="admin-filters">
                 <input onChange={(event) => onSearch(event.target.value)} placeholder="Search service, description, or location" value={search} />
                 <select onChange={(event) => onStatusChange(event.target.value)} value={status}>
@@ -609,20 +658,36 @@ function AdminServices({
             </div>
             <div className="admin-list">
                 {services.map((service) => (
-                    <article className="admin-service-row" key={service._id}>
+                    <article className="admin-service-row admin-service-row-clickable" key={service._id}>
+                        <Link
+                            aria-label={`Open the full review for ${service.serviceName}`}
+                            className="admin-service-hit"
+                            href={`/dashboard/admin/services/${service._id}`}
+                        />
                         <span className="dashboard-service-image" style={service.images[0] ? { backgroundImage: `url("${service.images[0]}")` } : undefined} />
                         <div className="admin-service-copy"><strong>{service.serviceName}</strong><small>{service.category} · {service.location} · {formatPrice(service.price)}</small><p>{service.description}</p></div>
                         <StatusPill value={service.status} />
                         <div className="admin-service-actions">
-                            {service.status !== "approved" && <button className="button button-dark button-small" onClick={() => void updateService(service, { status: "approved" })} type="button"><Check size={14} /> Approve</button>}
-                            {service.status !== "rejected" && <button className="button button-outline button-small" onClick={() => void updateService(service, { status: "rejected" })} type="button">Reject</button>}
-                            {service.status === "approved" && <button className="button button-outline button-small" onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">{service.isActive ? "Pause" : "Activate"}</button>}
-                            <button className="danger-action" onClick={() => void deleteService(service)} type="button">Delete</button>
+                            {service.status !== "approved" && <button className="button button-dark button-small" disabled={busy === service._id} onClick={() => void updateService(service, { status: "approved" })} type="button"><Check size={14} /> Approve</button>}
+                            {service.status !== "rejected" && <button className="button button-outline button-small" disabled={busy === service._id} onClick={() => void updateService(service, { status: "rejected" })} type="button">Reject</button>}
+                            {service.status === "approved" && <button className="button button-outline button-small" disabled={busy === service._id} onClick={() => void updateService(service, { isActive: !service.isActive })} type="button">{service.isActive ? "Pause" : "Activate"}</button>}
+                            <button className="danger-action" disabled={busy === service._id} onClick={() => setPendingDelete(service)} type="button">Delete</button>
                         </div>
                     </article>
                 ))}
                 {!services.length && <p className="empty-note">No services have been submitted yet.</p>}
             </div>
+            <ConfirmDialog
+                busy={deleting}
+                confirmLabel="Delete service"
+                description={pendingDelete ? <>This permanently removes <strong>{pendingDelete.serviceName}</strong> and its images from the marketplace. This action cannot be undone.</> : ""}
+                icon={Trash2}
+                onCancel={() => setPendingDelete(null)}
+                onConfirm={() => pendingDelete && void deleteService(pendingDelete)}
+                open={Boolean(pendingDelete)}
+                title="Delete this service?"
+                tone="danger"
+            />
         </section>
     )
 }
@@ -646,10 +711,4 @@ function AdminTransactions({ transactions }: { transactions: Transaction[] }) {
             <p className="form-helper"><ShieldCheck size={15} /> Payment status comes from Stripe webhooks and cannot be changed here.</p>
         </section>
     )
-}
-
-function StatusPill({ value }: { value?: string }) {
-    const status = value || "unknown"
-    const label = status.charAt(0).toUpperCase() + status.slice(1)
-    return <span className={`status-pill status-${status.toLowerCase()}`}>{label}</span>
 }
