@@ -9,7 +9,7 @@ export function SiteFooter() {
             <div className="footer-main">
                 <div className="footer-about">
                     <Link className="brand footer-brand" href="/">
-                        <Image alt="" className="brand-mark object-cover" height={35} src="/logo.jpeg" unoptimized width={35} />
+                        <Image alt="" className="brand-mark object-cover" height={35} src="/icon.png" unoptimized width={35} />
                         <strong>WedPlan</strong>
                     </Link>
                     <p>Find the people who make your day feel like yours. Thoughtfully chosen wedding professionals, all in one place.</p>

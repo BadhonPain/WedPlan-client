@@ -125,7 +125,7 @@ export function SiteHeader() {
               className="size-9 rounded-full object-cover ring-1 ring-ivory/25 transition-transform duration-300 group-hover:scale-105"
               height={36}
               priority
-              src="/logo.jpeg"
+              src="/icon.png"
               unoptimized
               width={36}
             />
