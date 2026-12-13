@@ -47,7 +47,7 @@ export function HomeHero() {
   }
 
   return (
-    <section className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black">
+    <section className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-night">
       <motion.div
         aria-hidden="true"
         className="absolute inset-0"
@@ -65,8 +65,8 @@ export function HomeHero() {
         />
       </motion.div>
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/20 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/75 via-night/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-night via-night/70 to-transparent" />
 
       <motion.div
         className="relative z-10 mx-auto flex w-full max-w-[980px] flex-col items-center px-4 pt-28 pb-20 text-center sm:px-8"
@@ -74,7 +74,7 @@ export function HomeHero() {
         {...entrance}
       >
         <motion.h1
-          className="font-display text-[clamp(2.5rem,7.2vw,5rem)] leading-none font-bold tracking-[-0.025em] text-white uppercase"
+          className="font-display text-[clamp(2.5rem,7.2vw,5rem)] leading-none font-bold tracking-[-0.025em] text-ivory uppercase"
           variants={rise}
         >
           Where will your
@@ -83,14 +83,14 @@ export function HomeHero() {
         </motion.h1>
 
         <motion.p
-          className="mt-5 max-w-md text-[13px] leading-relaxed text-white/70 sm:text-[15px]"
+          className="mt-5 max-w-md text-[13px] leading-relaxed text-ivory/85 sm:text-[15px]"
           variants={rise}
         >
           Venues, photographers, florists and caterers in one place
         </motion.p>
 
         <motion.form
-          className="mt-9 flex h-[60px] w-full max-w-[590px] items-center gap-3 rounded-2xl border border-white/20 bg-white/10 pr-2 pl-5 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-colors duration-300 focus-within:border-white/45 focus-within:bg-white/15"
+          className="mt-9 flex h-[60px] w-full max-w-[590px] items-center gap-3 rounded-2xl border border-ivory/20 bg-ivory/10 pr-2 pl-5 shadow-[0_24px_70px_-30px_var(--night)] backdrop-blur-xl transition-colors duration-300 focus-within:border-ivory/45 focus-within:bg-ivory/15"
           onSubmit={handleSearch}
           role="search"
           variants={rise}
@@ -100,7 +100,7 @@ export function HomeHero() {
           </label>
           <input
             autoComplete="off"
-            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55"
+            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ivory outline-none placeholder:text-ivory/75"
             id="hero-search"
             onChange={(event) => setQuery(event.target.value)}
             placeholder="What are you looking for?"
@@ -109,7 +109,7 @@ export function HomeHero() {
           />
           <button
             aria-label="Search wedding services"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black transition duration-300 hover:bg-[#f0c5a5] active:scale-95"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-ivory text-night transition duration-300 hover:bg-blush active:scale-95"
             type="submit"
           >
             <ArrowRight aria-hidden="true" size={18} />
@@ -122,16 +122,16 @@ export function HomeHero() {
         >
           {quickLinks.map(({ label, category, icon: Icon }) => (
             <Link
-              className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-[12px] font-medium backdrop-blur-md transition duration-300 hover:border-white/45 hover:bg-white/15"
+              className="group inline-flex items-center gap-2 rounded-full border border-ivory/20 bg-ivory/5 px-4 py-2.5 text-[12px] font-medium backdrop-blur-md transition duration-300 hover:border-ivory/45 hover:bg-ivory/15"
               href={`/services?category=${encodeURIComponent(category)}`}
               key={label}
             >
               <Icon
                 aria-hidden="true"
-                className="text-white/65 transition duration-300 group-hover:text-[#f0c5a5]"
+                className="text-ivory/65 transition duration-300 group-hover:text-blush"
                 size={15}
               />
-              <span className="text-white/85 transition-colors duration-300 group-hover:text-white">
+              <span className="text-ivory/85 transition-colors duration-300 group-hover:text-ivory">
                 {label}
               </span>
             </Link>

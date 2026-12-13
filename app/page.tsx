@@ -27,9 +27,9 @@ export default function Home() {
 
             <div className="trust-strip">
                 <span>Good plans start with good people</span>
-                <span className="trust-dot" />
+                <span aria-hidden="true" className="trust-dot" />
                 <span>Thoughtful vendors, all in one place</span>
-                <span className="trust-dot" />
+                <span aria-hidden="true" className="trust-dot" />
                 <span>Your day, your way</span>
             </div>
 
@@ -37,41 +37,43 @@ export default function Home() {
                 <FeaturedServices />
             </Reveal>
 
-            <section className="section category-section">
-                <div className="section-heading">
-                    <div>
-                        <span className="eyebrow">The details that make it yours</span>
-                        <h2>Find your kind of wonderful.</h2>
-                        <p>Start with what matters most. The rest falls into place.</p>
+            <div className="band-surface">
+                <section className="section category-section">
+                    <div className="section-heading">
+                        <div>
+                            <span className="eyebrow">The details that make it yours</span>
+                            <h2>Find your kind of wonderful.</h2>
+                            <p>Start with what matters most. The rest falls into place.</p>
+                        </div>
+                        <Link className="text-link" href="/services">All specialties <ArrowUpRight size={17} /></Link>
                     </div>
-                    <Link className="text-link" href="/services">All specialties <ArrowUpRight size={17} /></Link>
-                </div>
-                <div className="category-grid">
-                    {categoryDetails.map(({ title, note, icon: Icon, image }, index) => (
-                        <Reveal delay={index * 0.06} key={title}>
-                            <Link
-                                className="category-card"
-                                href={`/services?category=${encodeURIComponent(title)}`}
-                                style={{ backgroundImage: `linear-gradient(180deg,rgba(31,35,31,.02),rgba(22,28,24,.7)),url("https://images.unsplash.com/${image}?auto=format&fit=crop&w=800&q=85")` }}
-                            >
-                                <span className="category-icon"><Icon size={18} /></span>
-                                <span className="category-copy">
-                                    <small>{note}</small>
-                                    <strong>{title}</strong>
-                                </span>
-                                <span className="category-arrow"><ArrowUpRight size={18} /></span>
+                    <div className="category-grid">
+                        {categoryDetails.map(({ title, note, icon: Icon, image }, index) => (
+                            <Reveal delay={index * 0.06} key={title}>
+                                <Link
+                                    className="category-card"
+                                    href={`/services?category=${encodeURIComponent(title)}`}
+                                    style={{ backgroundImage: `url("https://images.unsplash.com/${image}?auto=format&fit=crop&w=800&q=85")` }}
+                                >
+                                    <span className="category-icon"><Icon size={18} /></span>
+                                    <span className="category-copy">
+                                        <small>{note}</small>
+                                        <strong>{title}</strong>
+                                    </span>
+                                    <span className="category-arrow"><ArrowUpRight size={18} /></span>
+                                </Link>
+                            </Reveal>
+                        ))}
+                    </div>
+                    <div className="category-extra">
+                        {serviceCategories.slice(4).map((category) => (
+                            <Link href={`/services?category=${encodeURIComponent(category)}`} key={category}>
+                                {category} <ArrowUpRight size={15} />
                             </Link>
-                        </Reveal>
-                    ))}
-                </div>
-                <div className="category-extra">
-                    {serviceCategories.slice(4).map((category) => (
-                        <Link href={`/services?category=${encodeURIComponent(category)}`} key={category}>
-                            {category} <ArrowUpRight size={15} />
-                        </Link>
-                    ))}
-                </div>
-            </section>
+                        ))}
+                    </div>
+                </section>
+            </div>
 
             <section className="promise-section">
                 <div className="promise-image" role="img" aria-label="A couple celebrating their wedding outdoors" />
@@ -87,32 +89,38 @@ export default function Home() {
                 </div>
             </section>
 
-            <section className="steps-section section">
-                <div className="steps-intro">
-                    <span className="eyebrow">Easy does it</span>
-                    <h2>A lovely day starts with a few good steps.</h2>
-                    <p>Bring your ideas and a little curiosity. We&apos;ll help with the rest.</p>
-                </div>
-                <div className="steps-list">
-                    {[
-                        ["01", "Find what feels right", "Explore trusted pros by specialty, place, and the details that matter to you."],
-                        ["02", "Start a conversation", "Share your date and a little about your plans. Your vendor will take it from there."],
-                        ["03", "Keep the good things close", "See every request and response together as your celebration comes to life."],
-                    ].map(([number, title, copy]) => (
-                        <Reveal className="step-card" delay={Number(number) * 0.04} key={number}>
-                            <span className="step-number">{number}</span>
-                            <div><h3>{title}</h3><p>{copy}</p></div>
-                            <ArrowUpRight aria-hidden="true" size={18} />
-                        </Reveal>
-                    ))}
-                </div>
-            </section>
+            <div className="band-surface">
+                <section className="steps-section section">
+                    <div className="steps-intro">
+                        <span className="eyebrow">Easy does it</span>
+                        <h2>A lovely day starts with a few good steps.</h2>
+                        <p>Bring your ideas and a little curiosity. We&apos;ll help with the rest.</p>
+                    </div>
+                    <div className="steps-list">
+                        {[
+                            ["01", "Find what feels right", "Explore trusted pros by specialty, place, and the details that matter to you."],
+                            ["02", "Start a conversation", "Share your date and a little about your plans. Your vendor will take it from there."],
+                            ["03", "Keep the good things close", "See every request and response together as your celebration comes to life."],
+                        ].map(([number, title, copy]) => (
+                            <Reveal className="step-card" delay={Number(number) * 0.04} key={number}>
+                                <span className="step-number">{number}</span>
+                                <div><h3>{title}</h3><p>{copy}</p></div>
+                                <ArrowUpRight aria-hidden="true" size={18} />
+                            </Reveal>
+                        ))}
+                    </div>
+                </section>
+            </div>
 
             <section className="closing-cta">
                 <span className="eyebrow">Your story is the good part</span>
                 <h2>Let&apos;s make a day<br /><em>that feels like you.</em></h2>
-                <Link className="button button-light" href="/services">Find your wedding team <ArrowUpRight size={17} /></Link>
-                <span className="cta-flower" aria-hidden="true">✳</span>
+                <div className="closing-actions">
+                    <Link className="button button-dark" href="/services">Find your wedding team <ArrowUpRight size={17} /></Link>
+                    <Link className="button button-light" href="/sign-up?role=vendor">Join as a vendor <ArrowUpRight size={17} /></Link>
+                </div>
+                <p className="closing-note">Free to browse, with every request in one place.</p>
+                <span aria-hidden="true" className="cta-flower">✳</span>
             </section>
         </main>
     )

@@ -90,15 +90,15 @@ export function SiteHeader() {
   const roundButton = cn(
     "grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border text-[13px] font-semibold backdrop-blur-md transition duration-300",
     light
-      ? "border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/20"
-      : "border-[#365044]/25 bg-white text-[#243026] hover:border-[#365044]/50 hover:bg-[#f4f2ec]"
+      ? "border-ivory/30 bg-ivory/10 text-ivory hover:border-ivory/60 hover:bg-ivory/20"
+      : "border-border bg-surface text-ivory hover:border-violet hover:bg-lavender/10"
   )
 
   const menuItem = cn(
     "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-colors",
     light
-      ? "text-white/80 hover:bg-white/10 hover:text-white"
-      : "text-[#4c554c] hover:bg-[#f0eee8] hover:text-[#242a24]"
+      ? "text-ivory/80 hover:bg-ivory/10 hover:text-ivory"
+      : "text-lavender hover:bg-lavender/10 hover:text-ivory"
   )
 
   return (
@@ -108,9 +108,9 @@ export function SiteHeader() {
         pathname === "/" ? "fixed inset-x-0 top-0" : "sticky top-0",
         pathname === "/"
           ? scrolled
-            ? "border-b border-white/10 bg-[#080808]/70 text-white backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent text-white"
-          : "border-b border-[#e7e4dc] bg-[#faf9f6]/92 text-[#242a24] backdrop-blur-xl"
+            ? "border-b border-border bg-night/80 text-ivory backdrop-blur-xl"
+            : "border-b border-transparent bg-transparent text-ivory"
+          : "border-b border-border bg-night/90 text-ivory backdrop-blur-xl"
       )}
     >
       <div className="mx-auto flex h-[68px] w-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-8 md:h-[76px] lg:px-12">
@@ -121,7 +121,7 @@ export function SiteHeader() {
             href="/"
             onClick={closeMenus}
           >
-            <span className="grid size-9 place-items-center rounded-full bg-[#365044] text-white ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-105">
+            <span className="grid size-9 place-items-center rounded-full bg-violet text-night ring-1 ring-ivory/25 transition-transform duration-300 group-hover:scale-105">
               <Heart aria-hidden="true" size={16} strokeWidth={2.2} />
             </span>
             <span className="font-display text-[15px] font-semibold tracking-[0.22em] uppercase">
@@ -183,30 +183,20 @@ export function SiteHeader() {
             {accountOpen && (
               <div
                 className={cn(
-                  "absolute top-[calc(100%+10px)] right-0 w-60 overflow-hidden rounded-2xl border p-2 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.55)] backdrop-blur-2xl",
+                  "absolute top-[calc(100%+10px)] right-0 w-60 overflow-hidden rounded-2xl border p-2 shadow-[0_24px_70px_-20px_var(--night)] backdrop-blur-2xl",
                   light
-                    ? "border-white/15 bg-[#0d0d0d]/85 text-white"
-                    : "border-[#e7e4dc] bg-white text-[#242a24]"
+                    ? "border-border bg-night/90 text-ivory"
+                    : "border-border bg-surface/95 text-ivory"
                 )}
                 role="menu"
               >
                 {user ? (
                   <>
-                    <div
-                      className={cn(
-                        "px-3 pt-1.5 pb-2.5",
-                        light ? "text-white" : "text-[#242a24]"
-                      )}
-                    >
+                    <div className="px-3 pt-1.5 pb-2.5 text-ivory">
                       <p className="truncate text-[13px] font-semibold">
                         {user.name || "My account"}
                       </p>
-                      <p
-                        className={cn(
-                          "truncate text-[11px]",
-                          light ? "text-white/50" : "text-[#777a71]"
-                        )}
-                      >
+                      <p className="truncate text-[11px] text-lavender">
                         {user.email}
                       </p>
                     </div>
@@ -231,9 +221,7 @@ export function SiteHeader() {
                     <button
                       className={cn(
                         menuItem,
-                        light
-                          ? "hover:bg-red-400/10 hover:text-red-200"
-                          : "hover:bg-red-50 hover:text-red-700"
+                        "hover:bg-error/10 hover:text-error"
                       )}
                       onClick={handleSignOut}
                       role="menuitem"
@@ -245,12 +233,7 @@ export function SiteHeader() {
                   </>
                 ) : (
                   <>
-                    <p
-                      className={cn(
-                        "px-3 pt-1.5 pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase",
-                        light ? "text-white/40" : "text-[#9a9b91]"
-                      )}
-                    >
+                    <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold tracking-[0.16em] text-lavender uppercase">
                       Your account
                     </p>
                     <Link
@@ -286,8 +269,8 @@ export function SiteHeader() {
             className={cn(
               "grid size-10 place-items-center rounded-full transition-colors duration-300 md:hidden",
               light
-                ? "text-white hover:bg-white/10"
-                : "text-[#242a24] hover:bg-[#f0eee8]"
+                ? "text-ivory hover:bg-ivory/10"
+                : "text-ivory hover:bg-lavender/10"
             )}
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
@@ -306,16 +289,15 @@ export function SiteHeader() {
           className={cn(
             "absolute inset-x-0 top-full border-t px-5 pt-2 pb-6 md:hidden",
             light
-              ? "border-white/10 bg-[#080808]/92 text-white backdrop-blur-2xl"
-              : "border-[#e7e4dc] bg-[#faf9f6] text-[#242a24]"
+              ? "border-border bg-night/95 text-ivory backdrop-blur-2xl"
+              : "border-border bg-surface text-ivory"
           )}
         >
           <nav aria-label="Mobile navigation" className="flex flex-col">
             {navLinks.map(({ href, label }) => (
               <Link
                 className={cn(
-                  "border-b py-3.5 text-sm font-medium",
-                  light ? "border-white/10" : "border-[#eae7df]"
+                  "border-b py-3.5 text-sm font-medium border-border"
                 )}
                 href={href}
                 key={href}
@@ -341,12 +323,7 @@ export function SiteHeader() {
                   Profile settings
                 </Link>
                 <button
-                  className={cn(
-                    menuItem,
-                    light
-                      ? "hover:bg-red-400/10 hover:text-red-200"
-                      : "hover:bg-red-50 hover:text-red-700"
-                  )}
+                  className={cn(menuItem, "hover:bg-error/10 hover:text-error")}
                   onClick={handleSignOut}
                   type="button"
                 >
