@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { AtSign, Heart, Mail, MapPin, Phone } from "lucide-react"
+import Image from "next/image"
+import { AtSign, Mail, MapPin, Phone } from "lucide-react"
 import { serviceCategories } from "@/lib/wedplan"
 
 export function SiteFooter() {
@@ -8,7 +9,7 @@ export function SiteFooter() {
             <div className="footer-main">
                 <div className="footer-about">
                     <Link className="brand footer-brand" href="/">
-                        <span className="brand-mark"><Heart aria-hidden="true" size={18} /></span>
+                        <Image alt="" className="brand-mark object-cover" height={35} src="/logo.jpeg" unoptimized width={35} />
                         <strong>WedPlan</strong>
                     </Link>
                     <p>Find the people who make your day feel like yours. Thoughtfully chosen wedding professionals, all in one place.</p>

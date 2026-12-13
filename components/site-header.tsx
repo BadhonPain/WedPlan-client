@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import {
   ArrowUpRight,
-  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -121,9 +120,15 @@ export function SiteHeader() {
             href="/"
             onClick={closeMenus}
           >
-            <span className="grid size-9 place-items-center rounded-full bg-violet text-night ring-1 ring-ivory/25 transition-transform duration-300 group-hover:scale-105">
-              <Heart aria-hidden="true" size={16} strokeWidth={2.2} />
-            </span>
+            <Image
+              alt=""
+              className="size-9 rounded-full object-cover ring-1 ring-ivory/25 transition-transform duration-300 group-hover:scale-105"
+              height={36}
+              priority
+              src="/logo.jpeg"
+              unoptimized
+              width={36}
+            />
             <span className="font-display text-[15px] font-semibold tracking-[0.22em] uppercase">
               WedPlan
             </span>
